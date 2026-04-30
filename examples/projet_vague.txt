@@ -1,0 +1,3 @@
+J'ai fait un projet d'IA pour mon entreprise. Ça utilise du machine learning
+et c'est super utile. On a deployé ça en interne et ça marche bien. Y'a un
+peu de Python dedans et on a utilisé du cloud aussi. Les gens sont contents.

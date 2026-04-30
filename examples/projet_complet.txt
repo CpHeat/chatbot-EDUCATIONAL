@@ -1,0 +1,27 @@
+Projet : plateforme de classification d'images médicales assistée par IA.
+
+Stack technique :
+- Modèle : ResNet-50 fine-tuné sur un dataset interne de radiographies (PyTorch).
+- Données : 50 000 images stockées sur S3, dataset versionné avec DVC. Pipeline
+  de preprocessing pandas + PIL pour normalisation et augmentation.
+- API : FastAPI exposant /predict (image en base64) et /healthcheck.
+  Documentation OpenAPI auto-générée. Authentification par JWT.
+- Base de données : PostgreSQL pour stocker l'historique des prédictions
+  (anonymisées conformément RGPD), schéma versionné via Alembic.
+- Conteneurisation : Dockerfile multi-stage, docker-compose pour le dev local.
+- CI/CD : GitHub Actions qui exécute pytest (couverture 85%), ruff (lint),
+  mypy (typing), construit l'image Docker et la push sur AWS ECR. Déploiement
+  automatisé sur AWS EKS via Helm chart.
+- Monitoring : Prometheus + Grafana pour les métriques d'API et de modèle
+  (latence, taux d'erreur, dérive de prédictions). Logs centralisés sur
+  CloudWatch avec alertes PagerDuty.
+- MLflow pour tracker les expériences d'entraînement et versionner les
+  modèles. Le passage du staging au production est manuel après validation
+  des métriques.
+- Tests : pytest + pytest-asyncio pour l'API, tests d'intégration sur le
+  pipeline complet, tests de non-régression sur des images de référence.
+- Documentation : README détaillé, ADR (Architecture Decision Records),
+  documentation utilisateur sur Confluence.
+
+L'équipe est composée de 3 data scientists et 2 ingénieurs MLOps.
+Le projet est en production depuis 6 mois.

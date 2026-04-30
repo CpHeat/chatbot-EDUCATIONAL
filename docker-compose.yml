@@ -1,0 +1,57 @@
+# Compose file : déploie le chatbot Chainlit en se connectant à un
+# Ollama EXTERNE (sur l'host).
+#
+# Pré-requis côté host (à faire une fois) :
+#   1. `ollama pull qwen2.5:3b`  — récupère le modèle.
+#   2. Configurer Ollama pour écouter sur 0.0.0.0 (pas seulement
+#      127.0.0.1) afin d'être joignable depuis le container :
+#         systemctl edit ollama
+#      puis ajouter :
+#         [Service]
+#         Environment="OLLAMA_HOST=0.0.0.0"
+#      puis `systemctl restart ollama`.
+#   3. (Optionnel) `cp .env.example .env` et adapter.
+#
+# Lancement :
+#   docker compose up --build
+# Puis ouvrir http://localhost:8000
+
+services:
+  chatbot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: chatbot-educational:latest
+    container_name: chatbot-educational
+
+    # Port Chainlit exposé sur l'host
+    ports:
+      - "8000:8000"
+
+    # `host.docker.internal` ne résout PAS automatiquement sur Linux
+    # (contrairement à Docker Desktop sur Mac/Windows). On l'ajoute
+    # explicitement pour qu'il pointe vers la gateway Docker, ce qui
+    # permet d'atteindre Ollama qui tourne sur l'host.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+    # Variables d'environnement : on charge `.env` (s'il existe) et on
+    # FORCE l'URL Ollama vers l'host (override de la valeur du .env qui
+    # vise 127.0.0.1, valable seulement sur l'host).
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      OLLAMA_BASE_URL: "http://host.docker.internal:11434"
+
+    # Volumes : on monte les répertoires variables depuis l'host plutôt
+    # que les copier dans l'image. Avantages :
+    #   - le PDF + l'index Chroma persistent entre les builds
+    #   - on peut ajouter/modifier un PDF sans rebuild
+    #   - on peut consulter l'index sur l'host sans entrer dans le container
+    volumes:
+      - ./data:/app/data:ro                # PDF source (lecture seule)
+      - ./chroma_db:/app/chroma_db         # Index Chroma (lecture/écriture)
+
+    # Redémarrage en cas de crash (utile pour démo)
+    restart: unless-stopped

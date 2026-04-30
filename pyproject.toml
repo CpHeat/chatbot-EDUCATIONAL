@@ -1,0 +1,54 @@
+[project]
+name = "chatbot-educational"
+version = "0.1.0"
+description = "Système RAG pédagogique : ingestion PDF + chatbot LangChain au-dessus d'une base vectorielle locale"
+requires-python = ">=3.12"
+readme = "README.md"
+
+dependencies = [
+    # LangChain core + intégrations utilisées par le pipeline d'ingestion
+    "langchain>=0.3.0",
+    "langchain-community>=0.3.0",            # PyPDFLoader
+    "langchain-text-splitters>=0.3.0",       # RecursiveCharacterTextSplitter + from_huggingface_tokenizer
+    "langchain-huggingface>=0.1.0",          # HuggingFaceEmbeddings (tire transformers + sentence-transformers)
+    "langchain-chroma>=0.1.4",               # Vectorstore Chroma persistant
+    "langchain-ollama>=0.2.0",               # ChatOllama : LLM local via Ollama
+    # Parser PDF utilisé par PyMuPDFLoader (meilleure extraction d'espaces que pypdf)
+    "pymupdf>=1.24.0",
+    # UI web conversationnelle (cible front du projet)
+    "chainlit>=2.0.0",
+    # Modèles d'embedding locaux + tokenizer HF utilisé pour mesurer la taille des chunks
+    "sentence-transformers>=3.0.0",
+    "transformers>=4.44.0",
+    # PyTorch CPU-only (pas de GPU dans ce projet) — la source `pytorch-cpu`
+    # ci-dessous évite ~14 Go de libs CUDA inutiles dans l'image Docker.
+    "torch>=2.0.0",
+    # Configuration centralisée via .env / variables d'environnement
+    "pydantic>=2.8.0",
+    "pydantic-settings>=2.4.0",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+# ----------------------------------------------------------------------------
+# Source d'index custom pour PyTorch CPU-only.
+# Sans ça, uv installe par défaut la version "+cu13x" qui embarque tout le
+# stack NVIDIA/CUDA (~14 Go), inutile sur une machine sans GPU et qui fait
+# exploser la taille de l'image Docker.
+# ----------------------------------------------------------------------------
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+# `explicit = true` : cet index n'est utilisé QUE pour les packages
+# explicitement listés dans [tool.uv.sources] ci-dessous, pas pour les
+# autres deps (qui restent sur PyPI).
+explicit = true
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu" }]

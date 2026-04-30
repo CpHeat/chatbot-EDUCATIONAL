@@ -1,0 +1,34 @@
+# Environnements virtuels
+.venv/
+venv/
+env/
+
+# Cache Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Variables d'environnement (peuvent contenir des secrets)
+.env
+.env.local
+
+# Index vectoriel Chroma (régénérable depuis les PDF + le pipeline d'ingestion)
+chroma_db/
+
+# Cache des modèles HuggingFace téléchargés en local
+.cache/
+~/.cache/huggingface/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Configs locales (générées au runtime ou propres à un poste)
+.chainlit/      # créé automatiquement par Chainlit au 1er run
+.claude/        # config locale Claude Code (pas pertinent pour le repo)
+.files/         # uploads Chainlit

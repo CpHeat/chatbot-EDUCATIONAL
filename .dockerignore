@@ -1,0 +1,43 @@
+# Ne copie pas dans l'image : tout ce qui est lourd, runtime, ou local-only.
+
+# Environnements virtuels
+.venv/
+venv/
+env/
+
+# Caches / artefacts Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Données et index : montés en volume au runtime, pas embarqués dans l'image
+data/
+chroma_db/
+.cache/
+
+# Secrets / config locale (seront fournis par docker-compose env_file)
+.env
+.env.local
+
+# Git, IDE, docs développeur
+.git/
+.gitignore
+.vscode/
+.idea/
+*.swp
+research.md
+
+# Docker meta
+Dockerfile
+.dockerignore
+docker-compose.yml
+docker-compose.*.yml
+
+# Chainlit local state (recréé au runtime)
+.chainlit/
+.files/
