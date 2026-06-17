@@ -7,7 +7,7 @@ readme = "README.md"
 
 dependencies = [
     # LangChain core + intégrations utilisées par le pipeline d'ingestion
-    "langchain>=0.3.0",
+    "langchain>=1.3.9",
     "langchain-community>=0.3.0",            # PyPDFLoader
     "langchain-text-splitters>=0.3.0",       # RecursiveCharacterTextSplitter + from_huggingface_tokenizer
     "langchain-huggingface>=0.1.0",          # HuggingFaceEmbeddings (tire transformers + sentence-transformers)
