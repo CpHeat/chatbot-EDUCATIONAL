@@ -22,7 +22,7 @@ dependencies = [
     "transformers>=4.44.0",
     # PyTorch CPU-only (pas de GPU dans ce projet) — la source `pytorch-cpu`
     # ci-dessous évite ~14 Go de libs CUDA inutiles dans l'image Docker.
-    "torch>=2.0.0",
+    "torch>=2.13.0",
     # Configuration centralisée via .env / variables d'environnement
     "pydantic>=2.8.0",
     "pydantic-settings>=2.4.0",
